@@ -1,0 +1,13 @@
+{
+ "receipt_hex": "4d342d43414c4c2d763100000000000000000000000021059e7acf3685a6fa487985e7b3a29811f1e2b604701ce3cccca866e0b92992e1a019efaaa9dbc7fe06cd824ac096f088f20c7acf24e74e0222dea5c4e2485c0bda92075da99aae6c04bf9f1a8453ff75cee06373dc724e0fb94ac3edb74f5143d57be2e8df9b7da4f70362b4be3914e7229c8840605c257cac5316422524a039b3f118167d895b17615ded71e4279bbe589f08ca6400000000046ba73fb47da9ef402627e19c4ffa51260ecc167bbcca20ecdf6c664e58ab8c12dbfa91000000000003d090000000006b2ba80c01010000000000004a58651ef86967febc761bf934046947eb9324a9316180bcc3d2e33efa622c5d56bf7fd3fdeeffe2b271d6b93b086dd86a8f767104247b19d850ded1f6e36f44a1ce02b6b8a92b547540b26eed1bd84f966a5ac6029b594fc33302373a95b806",
+ "request": "{\"graph\":{\"demands\":{\"agent1\":600},\"edges\":[[\"treasury\",\"pool\",800],[\"pool\",\"agent1\",700]],\"nodes\":[\"treasury\",\"pool\",\"agent1\"],\"roots\":{\"treasury\":1000},\"unit\":\"USDC_micro\"},\"kind\":\"backing_roots\"}",
+ "result": {
+  "cache_hit": false,
+  "demand": 600,
+  "kind": "backing_roots",
+  "scope": "NON_CUSTODIAL_DIAGNOSTIC_AS_IS",
+  "transferable_reserve": false,
+  "value": 600,
+  "verdict": "ALLOW"
+ }
+}

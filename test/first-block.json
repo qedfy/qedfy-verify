@@ -1,0 +1,27 @@
+{
+  "label": "FIRST-PARTY TEST PAYMENT \u2014 operator-funded, not external demand. Showcase of a signed BLOCK on the live service.",
+  "date": "2026-12-23",
+  "network": "Base mainnet (eip155:8453)",
+  "story": "An agent proposes to pay out 90,000 USDC from a 100,000 USDC reserve that must keep 20,000. The node returns a signed BLOCK for 0.25 USDC.",
+  "request": "{\"graph\":{\"floor\":20000000000,\"reserve\":100000000000,\"scenarios\":[[90000000000]],\"unit\":\"USDC_micro\"},\"kind\":\"time_reserve_netting\"}",
+  "result": {
+    "cache_hit": false,
+    "kind": "time_reserve_netting",
+    "required": 110000000000,
+    "scope": "NON_CUSTODIAL_DIAGNOSTIC_AS_IS",
+    "transferable_reserve": false,
+    "verdict": "BLOCK"
+  },
+  "verdict": "BLOCK",
+  "receipt_hex": "4d342d43414c4c2d763100000000000000000000000021059e7acf3685a6fa487985e7b3a29811f1e2b604701ce3cccca866e0b92992e1a049143aeb4722cd30cf99cc79de81833c28ad52b0b9645f258d504c03addc10495081f4e7f998e20458a700a944417bd9b2480ecbb761000c0c17252191c84e407be2e8df9b7da4f70362b4be3914e7229c8840603909802fff087cb4f41a5c93dea490899a153c6dcb2f0ba8b3a83c9481866ded00000000046b7c613280fed88e0c316bf1110c7136c26c879e0db8ec3b4bc406232cc1667912c342000000000003d090000000006b2b9f7801020000000000004a58651ef86967febc761bf934046947eb9324a9316180bcc3d2e33efa622c5d12049f60d121fa869acd1d7b8abda53cdcf3a55186ae7614d8edd9d852a696f6b1dff8d078c3a1bbc4f5d04f0cc1b3ebae8d5e042bc935aca8beeae6a1655607",
+  "receipt_sha256": "8a84fb89542a3fd74df4865f4c19308ed733375d50a2ba40ca2e6303c7643459",
+  "price_usdc": "0.25",
+  "payer": "0x7be2e8df9b7da4f70362b4be3914e7229c884060",
+  "tx": "0x3909802fff087cb4f41a5c93dea490899a153c6dcb2f0ba8b3a83c9481866ded",
+  "block": 74153057,
+  "payTo": "0x06FF39B10aC09d48F391aAdec277B6E093676826",
+  "issuerEd25519": "ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660",
+  "receipt": "M4CALL01, 332 bytes, Ed25519 by the issuer; bound to the request hash, the result hash, the payer and the payment transaction",
+  "verify": "https://qedfy.com/verify.html \u2014 drop this file; or offline with qedfy-mcp qedfy_verify_receipt",
+  "explorer": "https://basescan.org/tx/0x3909802fff087cb4f41a5c93dea490899a153c6dcb2f0ba8b3a83c9481866ded"
+}
