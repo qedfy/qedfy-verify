@@ -230,3 +230,27 @@ export function expressRequireQedfyReceipt(opts: RequireOptions & { orderFrom?: 
     } catch (e) { next(e); }
   };
 }
+
+/** Options for verifyReceiptChain. `minDepth` = minimum continuous length; monotonic block/issued on by default. */
+export interface ChainOptions extends VerifyOptions { samePayer?: boolean; minDepth?: number; requireMonotonic?: boolean; }
+
+/**
+ * verifyReceiptChain: a depth-checked continuity latch over `prev_receipt_sha256` → `req_sha256`.
+ * Verifies every link's signature, request binding and prev-link (via verifyChain), requires at least
+ * `minDepth` links, and (default) that block number and issued time do not go backwards.
+ */
+export async function verifyReceiptChain(items: ReceiptInput[], opts: ChainOptions = {}): Promise<ChainResult> {
+  const { minDepth, requireMonotonic = true, ...rest } = opts;
+  const out = await verifyChain(items, { ...rest, minLength: minDepth });
+  if (requireMonotonic) {
+    for (let i = 1; i < out.links.length; i++) {
+      const a = out.links[i - 1].fields, b = out.links[i].fields;
+      if (a && b) {
+        if (b.block < a.block) out.reasons.push("#" + (i + 1) + ": block not monotonic (" + b.block + " < " + a.block + ")");
+        if (b.issued < a.issued) out.reasons.push("#" + (i + 1) + ": issued time not monotonic");
+      }
+    }
+    out.valid = out.reasons.length === 0 && items.length > 0;
+  }
+  return out;
+}

@@ -17,6 +17,7 @@ exports.encodeEnvelope = encodeEnvelope;
 exports.decodeEnvelope = decodeEnvelope;
 exports.requireQedfyReceipt = requireQedfyReceipt;
 exports.expressRequireQedfyReceipt = expressRequireQedfyReceipt;
+exports.verifyReceiptChain = verifyReceiptChain;
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 exports.QEDFY_NODE_KEYS = ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"];
 exports.QEDFY_NODE_URL = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
@@ -261,4 +262,26 @@ function expressRequireQedfyReceipt(opts = {}) {
             next(e);
         }
     };
+}
+/**
+ * verifyReceiptChain: a depth-checked continuity latch over `prev_receipt_sha256` → `req_sha256`.
+ * Verifies every link's signature, request binding and prev-link (via verifyChain), requires at least
+ * `minDepth` links, and (default) that block number and issued time do not go backwards.
+ */
+async function verifyReceiptChain(items, opts = {}) {
+    const { minDepth, requireMonotonic = true, ...rest } = opts;
+    const out = await verifyChain(items, { ...rest, minLength: minDepth });
+    if (requireMonotonic) {
+        for (let i = 1; i < out.links.length; i++) {
+            const a = out.links[i - 1].fields, b = out.links[i].fields;
+            if (a && b) {
+                if (b.block < a.block)
+                    out.reasons.push("#" + (i + 1) + ": block not monotonic (" + b.block + " < " + a.block + ")");
+                if (b.issued < a.issued)
+                    out.reasons.push("#" + (i + 1) + ": issued time not monotonic");
+            }
+        }
+        out.valid = out.reasons.length === 0 && items.length > 0;
+    }
+    return out;
 }

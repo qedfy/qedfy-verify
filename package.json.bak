@@ -1,0 +1,17 @@
+{
+  "name": "@qedfy/verify",
+  "version": "0.1.2",
+  "description": "Offline verification of QEDFY M4CALL01 receipts (Ed25519, Intel TDX node), receipt chains, Evidence Envelope v1 and requireQedfyReceipt (HTTP 428 X-QEDFY-Challenge). Zero dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": { ".": { "types": "./dist/esm/index.d.ts", "import": "./dist/esm/index.js", "require": "./dist/cjs/index.js" } },
+  "files": ["dist", "src", "README.md", "LICENSE", "jsr.json"],
+  "engines": { "node": ">=20" },
+  "keywords": ["qedfy", "x402", "receipt", "ed25519", "tee", "ai-agents", "treasury", "verification"],
+  "homepage": "https://qedfy.com/verify.html",
+  "repository": { "type": "git", "url": "git+https://github.com/qedfy/qedfy-verify.git" },
+  "scripts": { "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json','{\\\"type\\\":\\\"commonjs\\\"}')\"", "test": "node --test test/*.test.mjs" }
+}

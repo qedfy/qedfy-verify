@@ -1,0 +1,24 @@
+{
+  "decision": "EXECUTE_IF_YOUR_POLICY_ALLOWS",
+  "verdict": "ALLOW",
+  "haircuts_bps": [
+    0,
+    1000,
+    2500,
+    5000
+  ],
+  "horizon_steps_checked": 4,
+  "scenarios_checked": 4,
+  "price_paid_usdc": 0.25,
+  "receipt_hex": "4d342d43414c4c2d763100000000000000000000000021059e7acf3685a6fa487985e7b3a29811f1e2b604701ce3cccca866e0b92992e1a0ad8fce9664d7250603e57ad5c50fc025d29f756e52abc23a8fdbded951abaf789f85dcf879a05adba22f12577a739994dd312dee7cbc14e1e5d9621afab6189e7be2e8df9b7da4f70362b4be3914e7229c884060a229a0dcc86d951b2570f0586e142e629b90072107209d18b63eae61eab02f8500000000046e5590ba75dd606a849eb1ad1af32e1c51bc3a9e70ed56355d724c7489f77a4adeb645000000000003d090000000006b2c314f01010000000000004a58651ef86967febc761bf934046947eb9324a9316180bcc3d2e33efa622c5d36d044c0127b5f1b3f49df4aab658904c6d720e207454612e6a4f073ea5b2bb5430e7d8e17c0d6cf27a43f3cf85f4222436af15b2eca1076cf489e99208c8706",
+  "receipt_sha256": "303d941a827dc308d13a2cea575320c37d3d3cbad58e1e6c47a207940cdb77f9",
+  "result": {
+    "cache_hit": false,
+    "kind": "time_reserve_netting",
+    "required": 725000000,
+    "scope": "NON_CUSTODIAL_DIAGNOSTIC_AS_IS",
+    "transferable_reserve": false,
+    "verdict": "ALLOW"
+  },
+  "note": "The receipt signs your schedule under the stress levels you chose: your assumptions, not a forecast by the node."
+}

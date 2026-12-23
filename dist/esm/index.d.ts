@@ -117,3 +117,15 @@ export declare function requireQedfyReceipt(opts?: RequireOptions): (headerValue
 export declare function expressRequireQedfyReceipt(opts?: RequireOptions & {
     orderFrom?: (req: any) => unknown;
 }): (req: any, res: any, next: (e?: unknown) => void) => Promise<void>;
+/** Options for verifyReceiptChain. `minDepth` = minimum continuous length; monotonic block/issued on by default. */
+export interface ChainOptions extends VerifyOptions {
+    samePayer?: boolean;
+    minDepth?: number;
+    requireMonotonic?: boolean;
+}
+/**
+ * verifyReceiptChain: a depth-checked continuity latch over `prev_receipt_sha256` → `req_sha256`.
+ * Verifies every link's signature, request binding and prev-link (via verifyChain), requires at least
+ * `minDepth` links, and (default) that block number and issued time do not go backwards.
+ */
+export declare function verifyReceiptChain(items: ReceiptInput[], opts?: ChainOptions): Promise<ChainResult>;
