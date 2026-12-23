@@ -5,10 +5,10 @@
  */
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 export declare const QEDFY_NODE_KEYS: readonly string[];
-export declare const QEDFY_NODE_URL = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
-export declare const BASE_CHAIN_ID = 8453;
-export declare const RECEIPT_BYTES = 332;
-export declare const MAX_CHAIN = 64;
+export declare const QEDFY_NODE_URL: string;
+export declare const BASE_CHAIN_ID: number;
+export declare const RECEIPT_BYTES: number;
+export declare const MAX_CHAIN: number;
 export type Verdict = "ALLOW" | "BLOCK" | "INVALID";
 export interface ReceiptFields {
     chainId: number;

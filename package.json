@@ -1,6 +1,6 @@
 {
   "name": "@qedfy/verify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline verification of QEDFY M4CALL01 receipts (Ed25519, Intel TDX node), receipt chains, Evidence Envelope v1 and requireQedfyReceipt (HTTP 428 X-QEDFY-Challenge). Zero dependencies.",
   "license": "MIT",
   "type": "module",

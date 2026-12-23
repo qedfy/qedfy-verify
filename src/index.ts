@@ -6,10 +6,10 @@
 
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 export const QEDFY_NODE_KEYS: readonly string[] = ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"];
-export const QEDFY_NODE_URL = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
-export const BASE_CHAIN_ID = 8453;
-export const RECEIPT_BYTES = 332;
-export const MAX_CHAIN = 64;
+export const QEDFY_NODE_URL: string = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
+export const BASE_CHAIN_ID: number = 8453;
+export const RECEIPT_BYTES: number = 332;
+export const MAX_CHAIN: number = 64;
 const DOMAIN = "M4-CALL-v1";
 const VERDICTS: Record<number, Verdict> = { 1: "ALLOW", 2: "BLOCK", 3: "INVALID" };
 
@@ -185,7 +185,7 @@ export type RequireOutcome =
  * requireQedfyReceipt: accept an order only with a valid QEDFY receipt that covers it. Otherwise answer
  * HTTP 428 Precondition Required with `X-QEDFY-Challenge` telling the caller exactly what to get checked.
  */
-export function requireQedfyReceipt(opts: RequireOptions = {}) {
+export function requireQedfyReceipt(opts: RequireOptions = {}): (headerValue: string | undefined | null, order?: unknown) => Promise<RequireOutcome> {
   return async function check(headerValue: string | undefined | null, order?: unknown): Promise<RequireOutcome> {
     let expected: string | undefined, expectedSha: string | undefined;
     if (opts.expectedRequest && order !== undefined) {
@@ -219,7 +219,7 @@ export function requireQedfyReceipt(opts: RequireOptions = {}) {
 }
 
 /** Express / Connect middleware. `orderFrom(req)` returns the order the receipt must cover. */
-export function expressRequireQedfyReceipt(opts: RequireOptions & { orderFrom?: (req: any) => unknown } = {}) {
+export function expressRequireQedfyReceipt(opts: RequireOptions & { orderFrom?: (req: any) => unknown } = {}): (req: any, res: any, next: (e?: unknown) => void) => Promise<void> {
   const check = requireQedfyReceipt(opts);
   return async (req: any, res: any, next: (e?: unknown) => void) => {
     try {
