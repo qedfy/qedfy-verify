@@ -32,3 +32,17 @@ app.post("/orders", expressRequireQedfyReceipt({
 Without a valid receipt that covers *this* order the server answers **HTTP 428** with `X-QEDFY-Challenge` (node URL, price, `expected_req_sha256`, the canonical request). A client should pay only after rebuilding that request from its own order and getting the same hash.
 
 A receipt is a signed result for the numbers supplied: not permission to execute, not proof of solvency, not proof the numbers are true. Live demo: https://qedfy.com/verify.html · Terms: https://qedfy.com/terms.html · MIT
+
+## Input lock for pools & task-markets (Require X-QEDFY-Receipt / HTTP 428)
+A pool, exchange or task-market accepts an order only when it carries a valid ALLOW receipt bound to that order; otherwise it returns HTTP 428 so the caller pays for a check and retries:
+
+    import express from "express";
+    import { expressRequireQedfyReceipt } from "@qedfy/verify";
+    const app = express(); app.use(express.json());
+    app.post("/orders", expressRequireQedfyReceipt({
+      orderFrom: (req) => req.body,
+      expectedRequest: (o) => ({ kind: "time_reserve_netting", graph: { unit: "USDC_micro", reserve: o.reserve, floor: o.floor, scenarios: [[o.payout]] } }),
+      requireUpstreamChain: 1,
+    }), (req, res) => res.json({ accepted: true }));
+
+No receipt → 428 + `X-QEDFY-Challenge`. Verified ALLOW bound to the order → your handler runs. Non-custodial: the 0.25 USDC check fee goes to the node, never to this server.
