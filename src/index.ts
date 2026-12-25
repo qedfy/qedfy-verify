@@ -6,18 +6,25 @@
 
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 export const QEDFY_NODE_KEYS: readonly string[] = ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"];
+/** Default direct Intel TDX enclave endpoint for QEDFY M4CALL01 calls. */
 export const QEDFY_NODE_URL: string = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
+/** Base mainnet EVM chain ID (8453). */
 export const BASE_CHAIN_ID: number = 8453;
+/** Fixed byte length of a binary M4CALL01 receipt frame (268-byte body + 64-byte Ed25519 signature). */
 export const RECEIPT_BYTES: number = 332;
+/** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 export const MAX_CHAIN: number = 64;
 const DOMAIN = "M4-CALL-v1";
 const VERDICTS: Record<number, Verdict> = { 1: "ALLOW", 2: "BLOCK", 3: "INVALID" };
 
+/** Enclave decision encoded in an M4CALL01 receipt. */
 export type Verdict = "ALLOW" | "BLOCK" | "INVALID";
+/** Decoded fields extracted from a 332-byte M4CALL01 receipt frame. */
 export interface ReceiptFields {
   chainId: number; reqSha256: string; resSha256: string; payer: string; tx: string; block: number; blockHash: string;
   amountAtoms: number; issued: number; status: number; verdict: Verdict; policyDigest: string;
 }
+/** Verification constraints for checking an M4CALL01 receipt offline. */
 export interface VerifyOptions {
   /** Trusted issuer keys (hex). Default: QEDFY_NODE_KEYS. */
   trustedKeys?: readonly string[];
@@ -30,12 +37,15 @@ export interface VerifyOptions {
   maxAgeSec?: number;
   now?: number;
 }
+/** Receipt payload with optional request and result objects for SHA-256 binding verification. */
 export interface ReceiptInput { receipt_hex: string; request?: string | object; result?: string | object; }
+/** Outcome of offline M4CALL01 receipt verification. */
 export interface VerifyResult {
   valid: boolean; reasons: string[]; verdict: Verdict | null; signer: string | null; receiptSha256: string | null;
   fields: ReceiptFields | null; requestMatches: boolean | null; resultMatches: boolean | null;
 }
 
+/** Decode a hex string (with or without `0x` prefix) into a `Uint8Array`. */
 export function hexToBytes(h: string): Uint8Array {
   const s = h.trim().replace(/^0x/i, "");
   if (!/^([0-9a-fA-F]{2})*$/.test(s)) throw new Error("not hex");
@@ -43,6 +53,7 @@ export function hexToBytes(h: string): Uint8Array {
   for (let i = 0; i < out.length; i++) out[i] = parseInt(s.substr(i * 2, 2), 16);
   return out;
 }
+/** Encode a `Uint8Array` into a lowercase hex string without `0x` prefix. */
 export function bytesToHex(b: Uint8Array): string { return Array.from(b, (v) => v.toString(16).padStart(2, "0")).join(""); }
 
 /** Canonical JSON exactly as the node hashes it: sorted keys, no spaces, non-ASCII escaped. */
@@ -64,11 +75,13 @@ const subtle = (): SubtleCrypto => {
   if (!s) throw new Error("WebCrypto not available (Node >= 20 required)");
   return s;
 };
+/** Compute lowercase hex SHA-256 digest of a UTF-8 string or byte array via WebCrypto. */
 export async function sha256Hex(data: Uint8Array | string): Promise<string> {
   const b = typeof data === "string" ? new TextEncoder().encode(data) : data;
   return bytesToHex(new Uint8Array(await subtle().digest("SHA-256", b as BufferSource)));
 }
 
+/** Parse a raw 332-byte M4CALL01 frame into structured receipt fields without checking the signature. */
 export function parseM4CALL01(frame: Uint8Array): ReceiptFields {
   if (frame.length !== RECEIPT_BYTES) throw new Error("M4CALL01 is 332 bytes; got " + frame.length);
   if (new TextDecoder().decode(frame.slice(0, 10)) !== DOMAIN) throw new Error("not an M4CALL01 receipt");
@@ -121,6 +134,7 @@ export async function verifyReceipt(input: ReceiptInput | string, opts: VerifyOp
   return r;
 }
 
+/** Aggregated verification outcome for an ordered chain of linked M4CALL01 receipts. */
 export interface ChainResult { valid: boolean; length: number; reasons: string[]; links: VerifyResult[]; headSha256: string | null; }
 
 /**
@@ -157,7 +171,9 @@ const b64u = {
   enc: (s: string) => { const b = new TextEncoder().encode(s); let bin = ""; b.forEach((x) => (bin += String.fromCharCode(x))); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
   dec: (s: string) => { const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); },
 };
+/** Serialize an Evidence Envelope v1 into a base64url canonical JSON header value. */
 export function encodeEnvelope(e: Omit<EvidenceEnvelope, "v">): string { return b64u.enc(canonical({ ...e, v: "QEDFY-EVIDENCE-v1" })); }
+/** Parse and validate an `X-QEDFY-Receipt` Evidence Envelope v1 from base64url or raw JSON. */
 export function decodeEnvelope(header: string): EvidenceEnvelope {
   const s = header.trim();
   const e = JSON.parse(s.startsWith("{") ? s : b64u.dec(s));
@@ -177,6 +193,7 @@ export interface RequireOptions extends VerifyOptions {
   nodeUrl?: string;
   priceUsdc?: string;
 }
+/** Result returned by `requireQedfyReceipt`: accepted metadata (`ok: true`) or HTTP 428 challenge (`ok: false`). */
 export type RequireOutcome =
   | { ok: true; verdict: Verdict; receiptSha256: string; payer: string }
   | { ok: false; status: 428; headers: Record<string, string>; body: { error: string; reasons: string[]; challenge: Record<string, unknown> } };

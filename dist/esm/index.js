@@ -5,12 +5,17 @@
  */
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 export const QEDFY_NODE_KEYS = ["ad284d1b606fcef165989ade94f4ad4c62bcb0f303b9d1dec7b42fe2ec10a660"];
+/** Default direct Intel TDX enclave endpoint for QEDFY M4CALL01 calls. */
 export const QEDFY_NODE_URL = "https://p8090.m357.opf-mainnet-rofl-35.rofl.app";
+/** Base mainnet EVM chain ID (8453). */
 export const BASE_CHAIN_ID = 8453;
+/** Fixed byte length of a binary M4CALL01 receipt frame (268-byte body + 64-byte Ed25519 signature). */
 export const RECEIPT_BYTES = 332;
+/** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 export const MAX_CHAIN = 64;
 const DOMAIN = "M4-CALL-v1";
 const VERDICTS = { 1: "ALLOW", 2: "BLOCK", 3: "INVALID" };
+/** Decode a hex string (with or without `0x` prefix) into a `Uint8Array`. */
 export function hexToBytes(h) {
     const s = h.trim().replace(/^0x/i, "");
     if (!/^([0-9a-fA-F]{2})*$/.test(s))
@@ -20,6 +25,7 @@ export function hexToBytes(h) {
         out[i] = parseInt(s.substr(i * 2, 2), 16);
     return out;
 }
+/** Encode a `Uint8Array` into a lowercase hex string without `0x` prefix. */
 export function bytesToHex(b) { return Array.from(b, (v) => v.toString(16).padStart(2, "0")).join(""); }
 /** Canonical JSON exactly as the node hashes it: sorted keys, no spaces, non-ASCII escaped. */
 export function canonical(x) {
@@ -42,10 +48,12 @@ const subtle = () => {
         throw new Error("WebCrypto not available (Node >= 20 required)");
     return s;
 };
+/** Compute lowercase hex SHA-256 digest of a UTF-8 string or byte array via WebCrypto. */
 export async function sha256Hex(data) {
     const b = typeof data === "string" ? new TextEncoder().encode(data) : data;
     return bytesToHex(new Uint8Array(await subtle().digest("SHA-256", b)));
 }
+/** Parse a raw 332-byte M4CALL01 frame into structured receipt fields without checking the signature. */
 export function parseM4CALL01(frame) {
     if (frame.length !== RECEIPT_BYTES)
         throw new Error("M4CALL01 is 332 bytes; got " + frame.length);
@@ -170,7 +178,9 @@ const b64u = {
     enc: (s) => { const b = new TextEncoder().encode(s); let bin = ""; b.forEach((x) => (bin += String.fromCharCode(x))); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
     dec: (s) => { const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); },
 };
+/** Serialize an Evidence Envelope v1 into a base64url canonical JSON header value. */
 export function encodeEnvelope(e) { return b64u.enc(canonical({ ...e, v: "QEDFY-EVIDENCE-v1" })); }
+/** Parse and validate an `X-QEDFY-Receipt` Evidence Envelope v1 from base64url or raw JSON. */
 export function decodeEnvelope(header) {
     const s = header.trim();
     const e = JSON.parse(s.startsWith("{") ? s : b64u.dec(s));

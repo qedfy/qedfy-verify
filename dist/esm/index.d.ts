@@ -5,11 +5,17 @@
  */
 /** Issuer Key Ring. The live node key; a rotation adds keys here only via a signed KeyRotationCert (planned). */
 export declare const QEDFY_NODE_KEYS: readonly string[];
+/** Default direct Intel TDX enclave endpoint for QEDFY M4CALL01 calls. */
 export declare const QEDFY_NODE_URL: string;
+/** Base mainnet EVM chain ID (8453). */
 export declare const BASE_CHAIN_ID: number;
+/** Fixed byte length of a binary M4CALL01 receipt frame (268-byte body + 64-byte Ed25519 signature). */
 export declare const RECEIPT_BYTES: number;
+/** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 export declare const MAX_CHAIN: number;
+/** Enclave decision encoded in an M4CALL01 receipt. */
 export type Verdict = "ALLOW" | "BLOCK" | "INVALID";
+/** Decoded fields extracted from a 332-byte M4CALL01 receipt frame. */
 export interface ReceiptFields {
     chainId: number;
     reqSha256: string;
@@ -24,6 +30,7 @@ export interface ReceiptFields {
     verdict: Verdict;
     policyDigest: string;
 }
+/** Verification constraints for checking an M4CALL01 receipt offline. */
 export interface VerifyOptions {
     /** Trusted issuer keys (hex). Default: QEDFY_NODE_KEYS. */
     trustedKeys?: readonly string[];
@@ -36,11 +43,13 @@ export interface VerifyOptions {
     maxAgeSec?: number;
     now?: number;
 }
+/** Receipt payload with optional request and result objects for SHA-256 binding verification. */
 export interface ReceiptInput {
     receipt_hex: string;
     request?: string | object;
     result?: string | object;
 }
+/** Outcome of offline M4CALL01 receipt verification. */
 export interface VerifyResult {
     valid: boolean;
     reasons: string[];
@@ -51,14 +60,19 @@ export interface VerifyResult {
     requestMatches: boolean | null;
     resultMatches: boolean | null;
 }
+/** Decode a hex string (with or without `0x` prefix) into a `Uint8Array`. */
 export declare function hexToBytes(h: string): Uint8Array;
+/** Encode a `Uint8Array` into a lowercase hex string without `0x` prefix. */
 export declare function bytesToHex(b: Uint8Array): string;
 /** Canonical JSON exactly as the node hashes it: sorted keys, no spaces, non-ASCII escaped. */
 export declare function canonical(x: unknown): string;
+/** Compute lowercase hex SHA-256 digest of a UTF-8 string or byte array via WebCrypto. */
 export declare function sha256Hex(data: Uint8Array | string): Promise<string>;
+/** Parse a raw 332-byte M4CALL01 frame into structured receipt fields without checking the signature. */
 export declare function parseM4CALL01(frame: Uint8Array): ReceiptFields;
 /** Verify one receipt offline. Never throws on a bad receipt: returns valid=false with reasons. */
 export declare function verifyReceipt(input: ReceiptInput | string, opts?: VerifyOptions): Promise<VerifyResult>;
+/** Aggregated verification outcome for an ordered chain of linked M4CALL01 receipts. */
 export interface ChainResult {
     valid: boolean;
     length: number;
@@ -80,7 +94,9 @@ export interface EvidenceEnvelope extends ReceiptInput {
     chain?: ReceiptInput[];
     protocol_spec_sha256?: string;
 }
+/** Serialize an Evidence Envelope v1 into a base64url canonical JSON header value. */
 export declare function encodeEnvelope(e: Omit<EvidenceEnvelope, "v">): string;
+/** Parse and validate an `X-QEDFY-Receipt` Evidence Envelope v1 from base64url or raw JSON. */
 export declare function decodeEnvelope(header: string): EvidenceEnvelope;
 /** Options of the receiving-side lock. */
 export interface RequireOptions extends VerifyOptions {
@@ -93,6 +109,7 @@ export interface RequireOptions extends VerifyOptions {
     nodeUrl?: string;
     priceUsdc?: string;
 }
+/** Result returned by `requireQedfyReceipt`: accepted metadata (`ok: true`) or HTTP 428 challenge (`ok: false`). */
 export type RequireOutcome = {
     ok: true;
     verdict: Verdict;
