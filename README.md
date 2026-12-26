@@ -3,8 +3,8 @@
 Offline verification of QEDFY receipts. Zero dependencies (WebCrypto Ed25519: Node ≥ 20, browsers, Deno, Bun).
 
 ```bash
-npx jsr add @qedfy/verify            # JSR
-npm install github:qedfy/qedfy-verify   # or straight from GitHub
+npm install @qedfy/verify             # npm
+npx jsr add @qedfy/verify             # JSR
 ```
 
 ```js
