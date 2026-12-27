@@ -1,5 +1,7 @@
 # @qedfy/verify
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/qedfy/qedfy-verify) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/qedfy/qedfy-verify/badge)](https://scorecard.dev/viewer/?uri=github.com/qedfy/qedfy-verify)
+
 Offline verification of QEDFY receipts. Zero dependencies (WebCrypto Ed25519: Node ≥ 20, browsers, Deno, Bun).
 
 ```bash
