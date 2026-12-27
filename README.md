@@ -2,6 +2,8 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/qedfy/qedfy-verify) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/qedfy/qedfy-verify/badge)](https://scorecard.dev/viewer/?uri=github.com/qedfy/qedfy-verify)
 
+⭐ **If QEDFY is useful to you, please star this repository** — it helps other agent builders find it. Try a receipt check in your browser: https://qedfy.com/verify.html
+
 Offline verification of QEDFY receipts. Zero dependencies (WebCrypto Ed25519: Node ≥ 20, browsers, Deno, Bun).
 
 ```bash
@@ -48,3 +50,10 @@ A pool, exchange or task-market accepts an order only when it carries a valid AL
     }), (req, res) => res.json({ accepted: true }));
 
 No receipt → 428 + `X-QEDFY-Challenge`. Verified ALLOW bound to the order → your handler runs. Non-custodial: the 0.25 USDC check fee goes to the node, never to this server.
+
+## Documentation
+
+- [FAQ](docs/FAQ.md) — what QEDFY checks, price, verdicts, receipts, “signed once, never twice”
+- [API reference](docs/API.md) — every exported function, type and option
+- [Troubleshooting](docs/TROUBLESHOOTING.md) — every error message and what to do
+- Spec for agents: https://qedfy.com/llms-full.txt · OpenAPI: https://qedfy.com/openapi.json
