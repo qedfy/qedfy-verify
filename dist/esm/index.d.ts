@@ -13,6 +13,8 @@ export declare const BASE_CHAIN_ID: number;
 export declare const RECEIPT_BYTES: number;
 /** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 export declare const MAX_CHAIN: number;
+/** Canonical paid-call URL behind the QEDFY gateway (the only /v1/call a client should pay on a qedfy.com host). */
+export declare const QEDFY_CALL_URL: string;
 /** Enclave decision encoded in an M4CALL01 receipt. */
 export type Verdict = "ALLOW" | "BLOCK" | "INVALID";
 /** Decoded fields extracted from a 332-byte M4CALL01 receipt frame. */
@@ -109,6 +111,8 @@ export interface RequireOptions extends VerifyOptions {
     nodeUrl?: string;
     priceUsdc?: string;
 }
+/** Exact USDC decimal string ("0.25") to atoms ("250000"); no floating point. Throws on a malformed amount. */
+export declare function usdcToAtoms(usdc: string): string;
 /** Result returned by `requireQedfyReceipt`: accepted metadata (`ok: true`) or HTTP 428 challenge (`ok: false`). */
 export type RequireOutcome = {
     ok: true;

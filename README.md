@@ -51,6 +51,35 @@ A pool, exchange or task-market accepts an order only when it carries a valid AL
 
 No receipt → 428 + `X-QEDFY-Challenge`. Verified ALLOW bound to the order → your handler runs. Non-custodial: the 0.25 USDC check fee goes to the node, never to this server.
 
+## 0.1.6: recovery block and receiver turnstile
+
+**`recovery_protocol` in every 428.** `requireQedfyReceipt` (and the Express wrapper) now add a typed block to `X-QEDFY-Challenge`, so an agent can pass the door unattended (`428 -> 402 -> M4CALL01 -> retry`):
+
+```json
+{ "v": "QEDFY-RECOVERY-v1", "flow": ["428","402","M4CALL01","retry"], "gateway": "https://api.qedfy.com/v1/call",
+  "direct": "<node_url>", "issuer": "ad284d1b…", "price_atoms": "250000", "network": "eip155:8453",
+  "pay_for": "canonical_request", "retry_header": "X-QEDFY-Receipt", "required_verdict": "ALLOW" }
+```
+
+All existing challenge fields are unchanged. `usdcToAtoms("0.25") === "250000"` uses exact decimal arithmetic.
+
+**`@qedfy/verify/turnstile`** contains the receiver-side gate from the QEDFY golden vault, shipped byte for byte. The SHA-256 of each file is listed in `turnstile/VAULT.sha256`. Node 20 or later is required.
+- The challenge graph is built from **your own** reserve and floor plus the order amount. A graph sent by the client is refused (400).
+- An order that would break your floor gets 422 before anyone pays.
+- A receipt is accepted once (409 on replay), and only while it is fresh.
+- The module also includes:
+  - an atomic three-unit `QuotaGate` with adapters for LiteLLM pre-call, Envoy `ext_authz` and an MCP firewall;
+  - the bilateral handshake (`X-QEDFY-Server-Receipt`);
+  - the 428↔402 `HandshakeLoopGuard`;
+  - swarm budget compilation and audit export.
+
+```js
+import { Turnstile } from "@qedfy/verify/turnstile";
+const gate = new Turnstile({ policy: { unit: "USDC_micro", reserve: 5_000_000n, floor: 1_000_000n } });
+const r = gate.handle({ order: { id: "order-7", amount: 1_500_000n }, receipt, resultBytes, nowUnix: BigInt(Math.floor(Date.now() / 1000)) });
+// r.status: 428 (with X-QEDFY-Challenge) | 200 | 409 replay | 422 floor | 400 shape
+```
+
 ## Documentation
 
 - [FAQ](docs/FAQ.md) — what QEDFY checks, price, verdicts, receipts, “signed once, never twice”

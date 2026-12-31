@@ -5,7 +5,7 @@
  * uses WebCrypto Ed25519 (Node >= 20, modern browsers, Deno, Bun).
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MAX_CHAIN = exports.RECEIPT_BYTES = exports.BASE_CHAIN_ID = exports.QEDFY_NODE_URL = exports.QEDFY_NODE_KEYS = void 0;
+exports.QEDFY_CALL_URL = exports.MAX_CHAIN = exports.RECEIPT_BYTES = exports.BASE_CHAIN_ID = exports.QEDFY_NODE_URL = exports.QEDFY_NODE_KEYS = void 0;
 exports.hexToBytes = hexToBytes;
 exports.bytesToHex = bytesToHex;
 exports.canonical = canonical;
@@ -15,6 +15,7 @@ exports.verifyReceipt = verifyReceipt;
 exports.verifyChain = verifyChain;
 exports.encodeEnvelope = encodeEnvelope;
 exports.decodeEnvelope = decodeEnvelope;
+exports.usdcToAtoms = usdcToAtoms;
 exports.requireQedfyReceipt = requireQedfyReceipt;
 exports.expressRequireQedfyReceipt = expressRequireQedfyReceipt;
 exports.verifyReceiptChain = verifyReceiptChain;
@@ -28,6 +29,8 @@ exports.BASE_CHAIN_ID = 8453;
 exports.RECEIPT_BYTES = 332;
 /** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 exports.MAX_CHAIN = 64;
+/** Canonical paid-call URL behind the QEDFY gateway (the only /v1/call a client should pay on a qedfy.com host). */
+exports.QEDFY_CALL_URL = "https://api.qedfy.com/v1/call";
 const DOMAIN = "M4-CALL-v1";
 const VERDICTS = { 1: "ALLOW", 2: "BLOCK", 3: "INVALID" };
 /** Decode a hex string (with or without `0x` prefix) into a `Uint8Array`. */
@@ -205,6 +208,22 @@ function decodeEnvelope(header) {
         throw new Error("chain: at most " + exports.MAX_CHAIN);
     return e;
 }
+/** Exact USDC decimal string ("0.25") to atoms ("250000"); no floating point. Throws on a malformed amount. */
+function usdcToAtoms(usdc) {
+    const m = /^(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?$/.exec(String(usdc));
+    if (!m)
+        throw new Error("priceUsdc must be a decimal USDC amount with at most 6 decimals: " + String(usdc));
+    const atoms = BigInt(m[1]) * 1000000n + BigInt((m[2] ?? "").padEnd(6, "0"));
+    if (atoms <= 0n)
+        throw new Error("priceUsdc must be positive");
+    return atoms.toString();
+}
+const atomsOrNull = (usdc) => { try {
+    return usdcToAtoms(usdc);
+}
+catch {
+    return null;
+} };
 /**
  * requireQedfyReceipt: accept an order only with a valid QEDFY receipt that covers it. Otherwise answer
  * HTTP 428 Precondition Required with `X-QEDFY-Challenge` telling the caller exactly what to get checked.
@@ -223,6 +242,14 @@ function requireQedfyReceipt(opts = {}) {
             ...(expected ? { expected_req_sha256: expectedSha, canonical_request: expected } : {}),
             ...(opts.requireUpstreamChain ? { min_chain_len: opts.requireUpstreamChain } : {}),
             header: "X-QEDFY-Receipt (Evidence Envelope v1)",
+        };
+        // 0.1.6: typed recovery block, so an agent can pass the door unattended: 428 -> 402 -> M4CALL01 -> retry.
+        challenge.recovery_protocol = {
+            v: "QEDFY-RECOVERY-v1", flow: ["428", "402", "M4CALL01", "retry"],
+            gateway: exports.QEDFY_CALL_URL, direct: challenge.node_url, issuer: (opts.trustedKeys ?? exports.QEDFY_NODE_KEYS)[0],
+            price_atoms: atomsOrNull(opts.priceUsdc ?? "0.25"), network: "eip155:8453",
+            pay_for: expected ? "canonical_request" : "your own order request",
+            retry_header: "X-QEDFY-Receipt", required_verdict: opts.requireVerdict ?? "ALLOW",
         };
         const fail = (error, reasons) => ({
             ok: false, status: 428, headers: { "X-QEDFY-Challenge": JSON.stringify(challenge), "Content-Type": "application/json" }, body: { error, reasons, challenge },

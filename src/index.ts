@@ -14,6 +14,8 @@ export const BASE_CHAIN_ID: number = 8453;
 export const RECEIPT_BYTES: number = 332;
 /** Maximum number of linked receipts accepted in a single chain or Evidence Envelope. */
 export const MAX_CHAIN: number = 64;
+/** Canonical paid-call URL behind the QEDFY gateway (the only /v1/call a client should pay on a qedfy.com host). */
+export const QEDFY_CALL_URL: string = "https://api.qedfy.com/v1/call";
 const DOMAIN = "M4-CALL-v1";
 const VERDICTS: Record<number, Verdict> = { 1: "ALLOW", 2: "BLOCK", 3: "INVALID" };
 
@@ -193,6 +195,15 @@ export interface RequireOptions extends VerifyOptions {
   nodeUrl?: string;
   priceUsdc?: string;
 }
+/** Exact USDC decimal string ("0.25") to atoms ("250000"); no floating point. Throws on a malformed amount. */
+export function usdcToAtoms(usdc: string): string {
+  const m = /^(0|[1-9][0-9]{0,11})(?:\.([0-9]{1,6}))?$/.exec(String(usdc));
+  if (!m) throw new Error("priceUsdc must be a decimal USDC amount with at most 6 decimals: " + String(usdc));
+  const atoms = BigInt(m[1]) * 1000000n + BigInt((m[2] ?? "").padEnd(6, "0"));
+  if (atoms <= 0n) throw new Error("priceUsdc must be positive");
+  return atoms.toString();
+}
+const atomsOrNull = (usdc: string): string | null => { try { return usdcToAtoms(usdc); } catch { return null; } };
 /** Result returned by `requireQedfyReceipt`: accepted metadata (`ok: true`) or HTTP 428 challenge (`ok: false`). */
 export type RequireOutcome =
   | { ok: true; verdict: Verdict; receiptSha256: string; payer: string }
@@ -214,6 +225,14 @@ export function requireQedfyReceipt(opts: RequireOptions = {}): (headerValue: st
       ...(expected ? { expected_req_sha256: expectedSha, canonical_request: expected } : {}),
       ...(opts.requireUpstreamChain ? { min_chain_len: opts.requireUpstreamChain } : {}),
       header: "X-QEDFY-Receipt (Evidence Envelope v1)",
+    };
+    // 0.1.6: typed recovery block, so an agent can pass the door unattended: 428 -> 402 -> M4CALL01 -> retry.
+    challenge.recovery_protocol = {
+      v: "QEDFY-RECOVERY-v1", flow: ["428", "402", "M4CALL01", "retry"],
+      gateway: QEDFY_CALL_URL, direct: challenge.node_url, issuer: (opts.trustedKeys ?? QEDFY_NODE_KEYS)[0],
+      price_atoms: atomsOrNull(opts.priceUsdc ?? "0.25"), network: "eip155:8453",
+      pay_for: expected ? "canonical_request" : "your own order request",
+      retry_header: "X-QEDFY-Receipt", required_verdict: opts.requireVerdict ?? "ALLOW",
     };
     const fail = (error: string, reasons: string[]): RequireOutcome => ({
       ok: false, status: 428, headers: { "X-QEDFY-Challenge": JSON.stringify(challenge), "Content-Type": "application/json" }, body: { error, reasons, challenge },
